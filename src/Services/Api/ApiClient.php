@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace SolutionForest\Flywire\Services\Api;
 
 use GuzzleHttp\Client;
+use GuzzleHttp\Exception\BadResponseException;
 use GuzzleHttp\Exception\GuzzleException;
-use GuzzleHttp\Exception\RequestException;
 use Psr\Http\Message\ResponseInterface;
 use SolutionForest\Flywire\Core\Config;
 use SolutionForest\Flywire\Core\Constants;
@@ -39,10 +39,10 @@ class ApiClient implements ApiClientInterface
         $this->validator = $validator ?? new PaymentValidator;
 
         $this->httpClient = $httpClient ?? new Client([
-            'timeout' => $config->get('timeout', Constants::DEFAULT_TIMEOUT),
-            'connect_timeout' => $config->get('connect_timeout', Constants::DEFAULT_CONNECT_TIMEOUT),
+            'timeout' => self::seconds($config->get('timeout'), Constants::DEFAULT_TIMEOUT),
+            'connect_timeout' => self::seconds($config->get('connect_timeout'), Constants::DEFAULT_CONNECT_TIMEOUT),
             'headers' => [
-                Constants::HEADER_USER_AGENT => $config->get('user_agent'),
+                Constants::HEADER_USER_AGENT => self::userAgent($config->get('user_agent')),
                 Constants::HEADER_CONTENT_TYPE => Constants::CONTENT_TYPE_JSON,
             ],
         ]);
@@ -73,7 +73,7 @@ class ApiClient implements ApiClientInterface
             $response = $this->makeRequest('POST', $this->config->getTransfersUrl(), $jsonPayload);
 
             return $this->parsePaymentResponse($response);
-        } catch (RequestException $e) {
+        } catch (BadResponseException $e) {
             $this->handleRequestException($e);
         } catch (GuzzleException $e) {
             throw new ApiException('HTTP request failed: ' . $e->getMessage(), $e->getCode(), $e);
@@ -94,7 +94,7 @@ class ApiClient implements ApiClientInterface
             $response = $this->makeRequest('GET', $url);
 
             return $this->parseStatusResponse($response);
-        } catch (RequestException $e) {
+        } catch (BadResponseException $e) {
             $this->handleRequestException($e);
         } catch (GuzzleException $e) {
             throw new ApiException('HTTP request failed: ' . $e->getMessage(), $e->getCode(), $e);
@@ -126,7 +126,7 @@ class ApiClient implements ApiClientInterface
             $response = $this->makeRequest('POST', $this->config->getTokenizationUrl(), $jsonPayload);
 
             return $this->parseTokenResponse($response);
-        } catch (RequestException $e) {
+        } catch (BadResponseException $e) {
             $this->handleRequestException($e);
         } catch (GuzzleException $e) {
             throw new ApiException('HTTP request failed: ' . $e->getMessage(), $e->getCode(), $e);
@@ -412,16 +412,26 @@ class ApiClient implements ApiClientInterface
         throw new ApiException('Expected a string or numeric value, got ' . get_debug_type($value));
     }
 
+    private static function seconds(mixed $value, int $default): float
+    {
+        return is_int($value) || is_float($value) ? (float) $value : (float) $default;
+    }
+
+    private static function userAgent(mixed $value): string
+    {
+        return is_string($value) && $value !== '' ? $value : 'Flywire-PHP-SDK';
+    }
+
     /**
-     * Handle request exceptions.
+     * Turn an HTTP error response (4xx/5xx) into an SDK exception. Connection
+     * failures carry no response and are reported as ApiException by the
+     * GuzzleException handlers. BadResponseException always has a response in
+     * Guzzle 7 and 8, unlike RequestException, whose getResponse() was removed
+     * in Guzzle 8.
      */
-    private function handleRequestException(RequestException $e): never
+    private function handleRequestException(BadResponseException $e): never
     {
         $response = $e->getResponse();
-
-        if ($response === null) {
-            throw new ApiException('Request failed: ' . $e->getMessage(), $e->getCode(), $e);
-        }
 
         $statusCode = $response->getStatusCode();
         $body = $response->getBody()->getContents();
