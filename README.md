@@ -10,13 +10,13 @@ A framework-agnostic PHP SDK for [Flywire](https://www.flywire.com/) payments. I
 - creating payments and reading payment status through the JSON API;
 - verifying and parsing signed Flywire callbacks.
 
-The SDK has no framework dependency: it only requires PHP 8.2+ and Guzzle 7.
+The SDK has no framework dependency: it only requires PHP 8.2+ and Guzzle 7 or 8.
 
 ## Requirements
 
 - PHP `^8.2`
 - `ext-json`, `ext-openssl`
-- `guzzlehttp/guzzle ^7`
+- `guzzlehttp/guzzle ^7 || ^8`
 
 ## Installation
 

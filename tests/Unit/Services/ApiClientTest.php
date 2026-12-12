@@ -3,20 +3,23 @@
 declare(strict_types=1);
 
 use GuzzleHttp\Client;
+use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Middleware;
+use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use SolutionForest\Flywire\Core\Config;
+use SolutionForest\Flywire\Exceptions\ApiException;
 use SolutionForest\Flywire\Exceptions\AuthenticationException;
 use SolutionForest\Flywire\Exceptions\ValidationException;
 use SolutionForest\Flywire\Services\Api\ApiClient;
 use SolutionForest\Flywire\Services\Auth\AuthService;
 
 /**
- * @param  array<int, Response>  $responses
+ * @param  array<int, Response|Throwable>  $responses
  * @param  array<int, array{request: RequestInterface, response: ResponseInterface, options: array<string, mixed>}>  $history
  */
 function flywireMockedClient(array $responses, array &$history): Client
@@ -165,4 +168,27 @@ test('maps a 401 response to an authentication exception', function () {
 
     expect(fn () => flywireApiClient($client)->getPaymentStatus('PAY-123'))
         ->toThrow(AuthenticationException::class, 'Unauthorized');
+});
+
+test('maps a 500 response to an api exception with the status code', function () {
+    $history = [];
+    $client = flywireMockedClient([new Response(500, [], 'Upstream error')], $history);
+
+    try {
+        flywireApiClient($client)->getPaymentStatus('PAY-123');
+        test()->fail('Expected an ApiException.');
+    } catch (ApiException $e) {
+        expect($e->getMessage())->toContain('API Error (500)')
+            ->and($e->getCode())->toBe(500);
+    }
+});
+
+test('reports a connection failure as an api exception', function () {
+    $history = [];
+    $client = flywireMockedClient([
+        new ConnectException('Connection refused', new Request('GET', 'https://gateway.demo.flywire.com')),
+    ], $history);
+
+    expect(fn () => flywireApiClient($client)->getPaymentStatus('PAY-123'))
+        ->toThrow(ApiException::class, 'Connection refused');
 });

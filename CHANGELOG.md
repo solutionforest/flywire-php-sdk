@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-12
+
+### Changed
+
+- Support Guzzle 8 (`guzzlehttp/guzzle ^7.0 || ^8.0`).
+
+### Fixed
+
+- HTTP error responses are handled through `BadResponseException`, so a connection failure under Guzzle 8 raises `ApiException` instead of a fatal "undefined method `getResponse()`" error.
+
 ## [0.2.0] - 2026-12-12
 
 ### Security
