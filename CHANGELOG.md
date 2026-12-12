@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Callback processing now requires a shared secret and verifies the digest before parsing the body. Call `$flywire->processCallback($rawBody, $headers)` or use `$flywire->processCallback()` to read the current request.
+- Digest header names are case-insensitive. PHP server headers and single-value Laravel and Symfony header lists are supported. Duplicate digests are rejected.
+
 ## [0.1.0] - 2026-12-12
 
 ### Added

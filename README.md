@@ -40,7 +40,7 @@ If the package is not on Packagist yet, add the VCS repository first:
 | --- | --- |
 | `env` | `demo` (default) or `production`. |
 | `recipient` | Your Flywire recipient code, used by Checkout. |
-| `shared_secret` | 24 alphanumeric characters. Enables request signing and callback verification. Omit it to disable authentication. |
+| `shared_secret` | 24 alphanumeric characters. Required for callbacks. Also enables outgoing request signing. |
 | `locale` | Checkout locale, e.g. `en`, `ja`, `zh-CN`, `es-ES`, `fr-FR`. Defaults to `en`. |
 | `timeout` | HTTP timeout in seconds. Defaults to `30`. |
 | `debug` | Logs API requests when `true`. Defaults to `false`. |
@@ -184,7 +184,9 @@ try {
 
 ## Handling callbacks
 
-Flywire signs the **raw request body** with an HMAC-SHA256 digest, base64 encoded, in the `X-Flywire-Digest` header. Verify the raw bytes exactly as received: decoding and re-encoding the JSON changes the signature.
+Flywire sends a base64-encoded HMAC-SHA256 digest of the **raw request body** in `X-Flywire-Digest`. Pass the original bytes to the SDK. Decoding and re-encoding JSON can change those bytes.
+
+`processCallback()` checks the signature before parsing JSON. It throws `AuthenticationException` if the shared secret is missing or empty, or if the digest is missing, duplicated or invalid. Header names are case-insensitive. The SDK accepts a single digest as a string or a one-element list, including the format returned by Laravel and Symfony.
 
 ```php
 <?php
@@ -192,13 +194,9 @@ Flywire signs the **raw request body** with an HMAC-SHA256 digest, base64 encode
 use SolutionForest\Flywire\Exceptions\AuthenticationException;
 use SolutionForest\Flywire\Exceptions\ValidationException;
 
-$rawBody = file_get_contents('php://input');
-
 try {
-    $callback = $flywire->callbacks()->processCallback(
-        ['X-Flywire-Digest' => $_SERVER['HTTP_X_FLYWIRE_DIGEST'] ?? null],
-        $rawBody
-    );
+    // Read php://input and the request headers directly.
+    $callback = $flywire->processCallback();
 
     $paymentId = $callback->getPaymentId();
     $status = $callback->getStatus();
@@ -215,7 +213,7 @@ try {
 http_response_code(200);
 ```
 
-`processGlobalCallback()` is a convenience wrapper that reads `php://input` and the request headers from PHP globals. In a framework, pass the raw body and header explicitly.
+If you already have the request body, call `$flywire->processCallback($rawBody, $headers)`. Passing the body alone now fails authentication. The lower-level handler retains its argument order, `$flywire->callbacks()->processCallback($headers, $rawBody)`. Reserve `validateAndParse()` for data you have already authenticated. It only checks the payload structure.
 
 ### Status mapping
 
@@ -291,9 +289,9 @@ class FlywireWebhookController extends Controller
         ]);
 
         try {
-            $callback = $flywire->callbacks()->processCallback(
-                ['X-Flywire-Digest' => $request->header('X-Flywire-Digest')],
+            $callback = $flywire->processCallback(
                 $request->getContent(),
+                $request->headers->all(),
             );
         } catch (AuthenticationException) {
             return response()->json(['error' => 'invalid signature'], 401);

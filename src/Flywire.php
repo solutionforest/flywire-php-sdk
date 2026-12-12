@@ -12,7 +12,6 @@ use SolutionForest\Flywire\Services\Auth\AuthService;
 use SolutionForest\Flywire\Services\Callback\CallbackHandler;
 use SolutionForest\Flywire\Services\Callback\CallbackPayload;
 use SolutionForest\Flywire\Services\Checkout\CheckoutService;
-use SolutionForest\Flywire\Support\ArrayHelper;
 
 class Flywire
 {
@@ -149,20 +148,15 @@ class Flywire
     }
 
     /**
-     * Process a callback from Flywire.
+     * Verify the raw body and headers, or read both from the current request.
+     *
+     * @param  array<string, mixed>  $headers
      */
-    public function processCallback(?string $rawPayload = null): CallbackPayload
+    public function processCallback(?string $rawPayload = null, array $headers = []): CallbackPayload
     {
-        if ($rawPayload !== null) {
-            $payload = json_decode($rawPayload, true);
-            if (json_last_error() !== JSON_ERROR_NONE || ! is_array($payload)) {
-                throw new \InvalidArgumentException('Invalid JSON payload');
-            }
-
-            return $this->callbacks()->validateAndParse(ArrayHelper::stringKeys($payload));
-        }
-
-        return $this->callbacks()->processGlobalCallback();
+        return $rawPayload === null
+            ? $this->callbacks()->processGlobalCallback()
+            : $this->callbacks()->processCallback($headers, $rawPayload);
     }
 
     /**

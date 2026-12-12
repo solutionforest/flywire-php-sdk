@@ -9,7 +9,7 @@ use SolutionForest\Flywire\Flywire;
 // Webhook handler example
 $flywire = new Flywire([
     'env' => 'demo',
-    'shared_secret' => 'YOUR_SHARED_SECRET_00000', // Required for webhook authentication
+    'shared_secret' => getenv('FLYWIRE_SHARED_SECRET') ?: null,
     'debug' => true,
 ]);
 

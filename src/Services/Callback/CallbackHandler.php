@@ -15,18 +15,18 @@ class CallbackHandler implements CallbackHandlerInterface
 {
     private CallbackValidator $validator;
 
-    private ?AuthService $authService;
+    private AuthService $authService;
 
     public function __construct(
         ?CallbackValidator $validator = null,
         ?AuthService $authService = null
     ) {
         $this->validator = $validator ?? new CallbackValidator;
-        $this->authService = $authService;
+        $this->authService = $authService ?? new AuthService;
     }
 
     /**
-     * Validate and parse a Flywire callback payload.
+     * Validate the structure of an already authenticated payload.
      *
      * @param  array<string, mixed>  $payload
      */
@@ -46,10 +46,6 @@ class CallbackHandler implements CallbackHandlerInterface
      */
     public function validateSignature(string $signature, string $payload): bool
     {
-        if ($this->authService === null) {
-            return true; // Skip validation if no auth service configured
-        }
-
         return $this->authService->validateSignature($signature, $payload);
     }
 
@@ -60,11 +56,8 @@ class CallbackHandler implements CallbackHandlerInterface
      */
     public function processCallback(array $headers, string $rawPayload): CallbackPayload
     {
-        // Authenticate if auth service is available
-        if ($this->authService !== null && $this->authService->isAuthenticationEnabled()) {
-            if (! $this->authService->validateCallbackAuthentication($headers, $rawPayload)) {
-                throw new AuthenticationException('Callback authentication failed');
-            }
+        if (! $this->authService->validateCallbackAuthentication($headers, $rawPayload)) {
+            throw new AuthenticationException('Callback authentication failed');
         }
 
         // Parse JSON payload
