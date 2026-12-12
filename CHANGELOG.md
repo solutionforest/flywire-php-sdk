@@ -1,0 +1,22 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-12
+
+### Added
+
+- Initial public release of the Flywire PHP SDK under the MIT license.
+- Framework-agnostic Flywire Checkout integration (`Flywire`, `Checkout`, `CheckoutService`).
+- JSON API client for creating payments, creating tokenized sessions and reading payment status.
+- Callback handling with HMAC-SHA256 verification of the raw request body via `X-Flywire-Digest`.
+- Status helpers for `initiated`, `processed`, `guaranteed`, `delivered`, `failed`, `cancelled` and `reversed`.
+- Configuration validation, including the 24-character alphanumeric shared-secret rule.
+- Offline Pest test suite using Guzzle's `MockHandler`.
+- PHPStan level 10 static analysis and Laravel Pint code style.
+- CI matrix for PHP 8.2, 8.3 and 8.4, plus a `prefer-lowest` job.

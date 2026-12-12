@@ -1,0 +1,55 @@
+{
+    "name": "solution-forest/flywire-php-sdk",
+    "description": "Framework-agnostic PHP SDK for Flywire Checkout, payments API and callbacks",
+    "homepage": "https://github.com/solutionforest/flywire-php-sdk",
+    "support": {
+        "issues": "https://github.com/solutionforest/flywire-php-sdk/issues",
+        "source": "https://github.com/solutionforest/flywire-php-sdk"
+    },
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "flywire",
+        "payment",
+        "checkout",
+        "sdk"
+    ],
+    "require": {
+        "php": "^8.2",
+        "ext-json": "*",
+        "ext-openssl": "*",
+        "guzzlehttp/guzzle": "^7.0"
+    },
+    "require-dev": {
+        "laravel/pint": "^1.0",
+        "pestphp/pest": "^2.0",
+        "phpstan/phpstan": "^2.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "SolutionForest\\Flywire\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "SolutionForest\\Flywire\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "pest",
+        "cs:check": "pint --test",
+        "cs:fix": "pint",
+        "analyse": "phpstan analyse --no-progress",
+        "quality": [
+            "@cs:check",
+            "@analyse",
+            "@test"
+        ]
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    }
+}
