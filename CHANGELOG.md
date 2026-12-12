@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-12
+
+### Added
+
+- `payer_fills_details` for Checkout: when `true`, the sender fields are optional because Flywire Checkout collects them from the payer. Sender fields that are given are still validated, the amount is still required, and the flag is not sent to Flywire. `createPayment()` is unchanged.
+
 ## [0.2.1] - 2026-12-12
 
 ### Changed

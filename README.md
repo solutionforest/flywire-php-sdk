@@ -97,6 +97,23 @@ $html = $flywire->createQuickCheckout([
 echo $html;
 ```
 
+### Letting the payer enter their details
+
+Often the person paying is not the student (a parent, a sponsor), so you don't know the sender's details up front. Set `payer_fills_details` to `true` and Flywire Checkout collects them. The sender fields become optional; any you do pass are still validated. The flag is never sent to Flywire. `createPayment()` (server-side transfers) always requires the sender fields.
+
+```php
+$html = $flywire->createQuickCheckout([
+    'amount' => 2800000,
+    'payer_fills_details' => true,
+    'student_id' => 'APP-2027-000123',
+    'callback_id' => 'PAY-01H...',
+    'callback_url' => 'https://your-app.example/webhooks/flywire',
+    'callback_version' => 2,
+    'return_url' => 'https://your-app.example/payment/done',
+    'displayPayerInformation' => true,
+]);
+```
+
 For finer control, use `Checkout` directly:
 
 ```php
