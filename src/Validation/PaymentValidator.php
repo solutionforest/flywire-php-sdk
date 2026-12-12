@@ -8,17 +8,28 @@ use SolutionForest\Flywire\Core\Constants;
 
 class PaymentValidator extends AbstractValidator
 {
+    /** Sender fields that must be present unless the payer fills them in Checkout. */
+    private const SENDER_FIELDS = [
+        'sender_country',
+        'sender_first_name',
+        'sender_last_name',
+        'sender_email',
+        'sender_address1',
+        'sender_city',
+        'sender_phone',
+    ];
+
+    private bool $senderRequired = true;
+
     protected function performValidation(): void
     {
         // Required fields for payment configuration
         $this->validateRequired('amount');
-        $this->validateRequired('sender_country');
-        $this->validateRequired('sender_first_name');
-        $this->validateRequired('sender_last_name');
-        $this->validateRequired('sender_email');
-        $this->validateRequired('sender_address1');
-        $this->validateRequired('sender_city');
-        $this->validateRequired('sender_phone');
+        if ($this->senderRequired) {
+            foreach (self::SENDER_FIELDS as $field) {
+                $this->validateRequired($field);
+            }
+        }
 
         // Validate amount
         $this->validateAmount();
@@ -207,8 +218,16 @@ class PaymentValidator extends AbstractValidator
             $this->validateStringLength('token', 1, 100);
         }
 
-        // Perform base payment validation
-        $this->performValidation();
+        // With `payer_fills_details`, Flywire Checkout collects the payer's
+        // details, so sender fields are optional (but still checked when given).
+        $this->senderRequired = ($this->data['payer_fills_details'] ?? false) !== true;
+
+        try {
+            // Perform base payment validation
+            $this->performValidation();
+        } finally {
+            $this->senderRequired = true;
+        }
 
         return new ValidationResult($this->errors);
     }

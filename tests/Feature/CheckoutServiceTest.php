@@ -132,3 +132,36 @@ test('should throw validation exception for missing required payment fields', fu
 
     $checkoutService->createPaymentConfig($incompletePaymentData);
 })->throws(ValidationException::class)->group('feature', 'checkout');
+
+test('lets the payer fill in their details in checkout when payer_fills_details is set', function () {
+    $checkoutService = new CheckoutService(new Config(['env' => 'demo', 'recipient' => 'TEST123']));
+
+    $config = $checkoutService->createPaymentConfig([
+        'amount' => 2800000,
+        'payer_fills_details' => true,
+        'callback_id' => 'PAY-1',
+        'callback_url' => 'https://example.test/webhooks/flywire',
+        'callback_version' => 2,
+        'student_id' => 'A-1',
+    ]);
+
+    expect($config['amount'])->toBe(2800000)
+        ->and($config)->not->toHaveKey('payer_fills_details')
+        ->and($config)->not->toHaveKey('sender_first_name');
+})->group('feature', 'checkout');
+
+test('still validates sender fields that are given when the payer fills in details', function () {
+    $checkoutService = new CheckoutService(new Config(['env' => 'demo', 'recipient' => 'TEST123']));
+
+    $checkoutService->createPaymentConfig([
+        'amount' => 1000,
+        'payer_fills_details' => true,
+        'sender_email' => 'not-an-email',
+    ]);
+})->throws(ValidationException::class)->group('feature', 'checkout');
+
+test('still requires the amount when the payer fills in details', function () {
+    $checkoutService = new CheckoutService(new Config(['env' => 'demo', 'recipient' => 'TEST123']));
+
+    $checkoutService->createPaymentConfig(['payer_fills_details' => true]);
+})->throws(ValidationException::class)->group('feature', 'checkout');
