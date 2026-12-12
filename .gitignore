@@ -1,0 +1,42 @@
+# Composer dependencies
+/vendor/
+
+# Composer related files
+composer.lock
+
+# PHPUnit test result cache
+.phpunit.result.cache
+.phpunit.cache/
+
+# PHPUnit coverage reports
+coverage/
+
+# PHPStan cache
+/var/
+
+# Pest test reports
+/tests/reports/
+
+# IDE and OS files
+.idea/
+*.iml
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# User-specific files
+*.log
+*.tmp
+
+# Build artifacts
+/build/
+
+# Other common ignores
+.env
+.env.*
+
+# Node modules (if any JS tooling is used)
+/node_modules/
+
+documents/*
