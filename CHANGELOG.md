@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-12
+
 ### Security
 
 - Callback processing now requires a shared secret and verifies the digest before parsing the body. Call `$flywire->processCallback($rawBody, $headers)` or use `$flywire->processCallback()` to read the current request.
