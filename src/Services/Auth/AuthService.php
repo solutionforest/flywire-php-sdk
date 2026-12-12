@@ -67,14 +67,13 @@ class AuthService
 
     /**
      * Validate callback authentication.
-     */
-    /**
+     *
      * @param  array<string, mixed>  $headers
      */
     public function validateCallbackAuthentication(array $headers, string $payload): bool
     {
         if ($this->sharedSecret === null) {
-            return true; // Skip validation if no shared secret configured
+            throw new AuthenticationException('Shared secret is required for authentication');
         }
 
         $digestHeader = $this->extractDigestHeader($headers);
@@ -86,28 +85,31 @@ class AuthService
     }
 
     /**
-     * Extract the digest header from request headers.
-     */
-    /**
+     * Accept a single digest, including one-element lists from framework headers.
+     *
      * @param  array<string, mixed>  $headers
      */
     private function extractDigestHeader(array $headers): ?string
     {
-        // Try different header name variations
-        $possibleHeaders = [
-            'X-Flywire-Digest',
-            'HTTP_X_FLYWIRE_DIGEST',
-            'x-flywire-digest',
-        ];
-
-        foreach ($possibleHeaders as $headerName) {
-            $value = $headers[$headerName] ?? null;
-            if (is_string($value)) {
-                return $value;
+        $digest = null;
+        foreach ($headers as $name => $value) {
+            if (strcasecmp((string) $name, Constants::HEADER_FLYWIRE_DIGEST) !== 0
+                && strcasecmp((string) $name, 'HTTP_X_FLYWIRE_DIGEST') !== 0) {
+                continue;
             }
+
+            if (is_array($value) && array_is_list($value) && count($value) === 1) {
+                $value = $value[0];
+            }
+
+            if ($digest !== null || ! is_string($value)) {
+                throw new AuthenticationException('Invalid X-Flywire-Digest header');
+            }
+
+            $digest = $value;
         }
 
-        return null;
+        return $digest;
     }
 
     /**
