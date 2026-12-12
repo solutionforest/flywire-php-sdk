@@ -126,17 +126,14 @@ class CallbackHandler implements CallbackHandlerInterface
     private function getAllHeaders(): array
     {
         if (function_exists('getallheaders')) {
-            $headers = getallheaders();
-            if (is_array($headers)) {
-                $normalized = [];
-                foreach ($headers as $name => $value) {
-                    if (is_string($value)) {
-                        $normalized[(string) $name] = $value;
-                    }
+            $normalized = [];
+            foreach ((array) getallheaders() as $name => $value) {
+                if (is_string($value)) {
+                    $normalized[(string) $name] = $value;
                 }
-
-                return $normalized;
             }
+
+            return $normalized;
         }
 
         // Fallback for servers that don't support getallheaders()

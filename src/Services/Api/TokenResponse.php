@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace SolutionForest\Flywire\Services\Api;
 
+use SolutionForest\Flywire\Support\ArrayHelper;
+
 class TokenResponse
 {
     /** @var array<string, mixed> */
@@ -67,15 +69,14 @@ class TokenResponse
 
     /**
      * Get error information if present.
-     */
-    /**
-     * @return array<int|string, mixed>|null
+     *
+     * @return array<string, mixed>|null
      */
     public function getErrors(): ?array
     {
         $errors = $this->data['errors'] ?? null;
 
-        return is_array($errors) ? $errors : null;
+        return is_array($errors) ? ArrayHelper::stringKeys($errors) : null;
     }
 
     /**
